@@ -1,0 +1,152 @@
+{
+  "services": {
+    "e8c1ffdb-b7f1-4513-ad5c-ade1c52e54c5": {
+      "icon": "https://raw.githubusercontent.com/two-workspaces/deft/main/icon.png",
+      "name": "Deft",
+      "deploy": {
+        "startCommand": null,
+        "healthcheckPath": "/health",
+        "restartPolicyType": "ON_FAILURE",
+        "restartPolicyMaxRetries": 10
+      },
+      "source": {
+        "repo": "https://github.com/two-workspaces/deft",
+        "rootDirectory": null
+      },
+      "variables": {
+        "PORT": {
+          "defaultValue": "8080",
+          "description": "Port Caddy listens on in front of Deft's web app and API; the Railway domain points here. Leave it at 8080.",
+          "isOptional": false
+        },
+        "ADMIN_EMAIL": {
+          "defaultValue": "admin@example.com",
+          "description": "Email of the workspace owner, created on the first boot. Change it to yours before deploying.",
+          "isOptional": false
+        },
+        "ADMIN_PASSWORD": {
+          "defaultValue": "${{secret(20, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\")}}",
+          "description": "Generated password for the owner; copy it from here to sign in. Only used on the first boot.",
+          "isOptional": false
+        },
+        "ADMIN_NAME": {
+          "defaultValue": "Owner",
+          "description": "Display name of the owner, used on the first boot.",
+          "isOptional": false
+        },
+        "WORKSPACE_NAME": {
+          "defaultValue": "My Workspace",
+          "description": "Name of the workspace, used on the first boot.",
+          "isOptional": false
+        },
+        "PUBLIC_URL": {
+          "defaultValue": "https://${{RAILWAY_PUBLIC_DOMAIN}}",
+          "description": "Address people open Deft at, written into the web app on every start. Set it to your custom domain when you add one.",
+          "isOptional": false
+        },
+        "JWT_SECRET": {
+          "defaultValue": "${{secret(64, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\")}}",
+          "description": "Signs sign-in tokens. Generated; keep it secret.",
+          "isOptional": false
+        },
+        "JWT_REFRESH_SECRET": {
+          "defaultValue": "${{secret(64, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\")}}",
+          "description": "Signs refresh tokens; must differ from JWT_SECRET. Generated.",
+          "isOptional": false
+        },
+        "ENCRYPTION_KEY": {
+          "defaultValue": "${{secret(64, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\")}}",
+          "description": "Encrypts the AI provider keys you save in Settings. Generated; never change it once keys are saved.",
+          "isOptional": false
+        },
+        "DATABASE_URL": {
+          "defaultValue": "postgres://${{Postgres.POSTGRES_USER}}:${{Postgres.POSTGRES_PASSWORD}}@${{Postgres.RAILWAY_PRIVATE_DOMAIN}}:5432/${{Postgres.POSTGRES_DB}}",
+          "description": "Postgres with pgvector over the private network; leave as is.",
+          "isOptional": false
+        },
+        "ANTHROPIC_API_KEY": {
+          "defaultValue": "",
+          "description": "Optional: fallback Anthropic key for the agent. You can instead paste keys per workspace under Settings > AI.",
+          "isOptional": true
+        },
+        "OPENAI_API_KEY": {
+          "defaultValue": "",
+          "description": "Optional: fallback OpenAI key, also used for semantic search embeddings and transcription.",
+          "isOptional": true
+        },
+        "OPENROUTER_API_KEY": {
+          "defaultValue": "",
+          "description": "Optional: fallback OpenRouter key (many models with one key).",
+          "isOptional": true
+        },
+        "RAILWAY_HEALTHCHECK_TIMEOUT_SEC": {
+          "defaultValue": "600",
+          "description": "The first boot creates the database tables before the site opens; give it time.",
+          "isOptional": false
+        }
+      },
+      "networking": {
+        "serviceDomains": {
+          "<hasDomain>:8080": {
+            "port": 8080
+          }
+        },
+        "tcpProxies": {}
+      },
+      "volumeMounts": {
+        "e8c1ffdb-b7f1-4513-ad5c-ade1c52e54c5": {
+          "mountPath": "/data"
+        }
+      }
+    },
+    "700e3b91-1541-456a-8187-ee753c54acdc": {
+      "icon": "https://devicons.railway.app/i/postgresql.svg",
+      "name": "Postgres",
+      "deploy": {
+        "startCommand": null,
+        "healthcheckPath": null,
+        "restartPolicyType": "ON_FAILURE",
+        "restartPolicyMaxRetries": 10
+      },
+      "source": {
+        "image": "pgvector/pgvector:0.8.7-pg16"
+      },
+      "variables": {
+        "POSTGRES_DB": {
+          "defaultValue": "deft",
+          "description": "Database name",
+          "isOptional": false
+        },
+        "POSTGRES_USER": {
+          "defaultValue": "deft",
+          "description": "Database user",
+          "isOptional": false
+        },
+        "POSTGRES_PASSWORD": {
+          "defaultValue": "${{secret(32, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\")}}",
+          "description": "Generated database password",
+          "isOptional": false
+        },
+        "PGDATA": {
+          "defaultValue": "/var/lib/postgresql/data/pgdata",
+          "description": "Data subdirectory, which keeps Postgres happy on Railway volumes",
+          "isOptional": false
+        },
+        "RAILWAY_DEPLOYMENT_DRAINING_SECONDS": {
+          "defaultValue": "60",
+          "description": "Time for Postgres to shut down cleanly on redeploy",
+          "isOptional": false
+        }
+      },
+      "networking": {
+        "serviceDomains": {},
+        "tcpProxies": {}
+      },
+      "volumeMounts": {
+        "700e3b91-1541-456a-8187-ee753c54acdc": {
+          "mountPath": "/var/lib/postgresql/data"
+        }
+      }
+    }
+  }
+}
