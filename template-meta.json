@@ -4,5 +4,6 @@
   "description": "Workspace where people and AI agents share chat, tasks and docs",
   "category": "AI/ML",
   "image": "https://raw.githubusercontent.com/two-workspaces/deft/main/icon.png",
-  "id": "9ba193a6-668d-4081-8806-191c4c25a8a8"
+  "id": "9ba193a6-668d-4081-8806-191c4c25a8a8",
+  "published": true
 }
