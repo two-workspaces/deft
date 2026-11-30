@@ -74,7 +74,9 @@ else
   pnpm --silent db:upgrade || notice "Upgrading the database failed; the deploy logs show why. Nothing was changed by this page."
 fi
 
-sh /app/scripts/docker-entrypoint.sh &
+# Deft's API listens on PORT before API_PORT, which would put it on the public port ahead
+# of Caddy and the owner step (a stranger could claim the workspace). Hide PORT from it.
+env -u PORT sh /app/scripts/docker-entrypoint.sh &
 deft=$!
 
 if ! node /app/railway-owner.mjs; then
