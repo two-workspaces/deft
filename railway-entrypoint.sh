@@ -68,7 +68,7 @@ if [ "$tables" = "0" ]; then
   [ "${#ADMIN_PASSWORD}" -ge 8 ] || notice "ADMIN_PASSWORD must be at least 8 characters."
   export ADMIN_EMAIL
   echo "railway: fresh database, creating Deft's tables"
-  pnpm --silent db:push-full && pnpm --silent db:seed || notice "Setting up the database failed; the deploy logs show why."
+  pnpm --silent db:push-full && pnpm --silent db:seed || notice "Setting up the database failed, and Deft will not use a half-built one; the deploy logs show why. Deft only accepts the exact pgvector image this template pins, so keep the Postgres service on it, empty its volume and redeploy."
 else
   echo "railway: upgrading Deft's database ($tables tables)"
   pnpm --silent db:upgrade || notice "Upgrading the database failed; the deploy logs show why. Nothing was changed by this page."
