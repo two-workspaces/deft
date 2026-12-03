@@ -2,7 +2,7 @@
 # one public port in front of Deft's web app (3000) and API (3001), the database set up or
 # upgraded on start, the owner created from variables before the site opens, uploads on
 # the volume, and a notice page instead of a crash loop.
-FROM ghcr.io/maneek21/deft:0.3.0-preview.157
+FROM ghcr.io/maneek21/deft:0.3.0-preview.163
 
 RUN apk add --no-cache caddy \
     # Deft writes the public URL into its built web files on every start, in place. Keep

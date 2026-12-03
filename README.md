@@ -1,6 +1,6 @@
 # Deploy and Host Deft on Railway
 
-Deft is a self-hosted workspace where people and AI agents work side by side: team chat in spaces and threads, tasks and projects, a knowledge base of pages, approvals for what agents want to do, and MCP connections so your agents (and Claude, Codex or Cursor) can read and act on the workspace. It is licensed AGPL-3.0. This template runs Deft 0.3.0-preview.157 on Railway with Postgres and pgvector, the owner account ready on the first boot.
+Deft is a self-hosted workspace where people and AI agents work side by side: team chat in spaces and threads, tasks and projects, a knowledge base of pages, approvals for what agents want to do, and MCP connections so your agents (and Claude, Codex or Cursor) can read and act on the workspace. It is licensed AGPL-3.0. This template runs Deft 0.3.0-preview.163 on Railway with Postgres and pgvector, the owner account ready on the first boot.
 
 This is a community template, not made or supported by the Deft authors. Deft is still in preview, with frequent releases.
 
@@ -43,8 +43,9 @@ Before deploying, set `ADMIN_EMAIL` to your email. Deploy, wait for the green ch
 - **Database:** a fresh database gets Deft's tables and seed data on the first boot; every later boot runs Deft's own upgrade step before the app starts.
 - **Secrets:** the owner password, both token secrets, the encryption key for stored AI keys and the database password are generated per deploy. Never change `ENCRYPTION_KEY` after saving AI keys, or Deft can't read them.
 - **Never crash-looping on a variable:** if a secret is too short, `PUBLIC_URL` or `ADMIN_EMAIL` is malformed, or Postgres can't be reached, the service shows a page saying what to fix instead of restarting over and over, and the deploy logs say the same.
-- **Image:** upstream's official `ghcr.io/maneek21/deft:0.3.0-preview.157`, pinned and unmodified, plus a small entrypoint and Caddy.
-- **Memory:** MEMORY_PLACEHOLDER
+- **Image:** upstream's official `ghcr.io/maneek21/deft:0.3.0-preview.163`, pinned and unmodified, plus a small entrypoint and Caddy.
+- **Memory:** Deft itself used about 250 MB at idle and Postgres under 50 MB in our test. Railway's memory graph also counts the kernel's cache of the files Deft reads, so the Deft service can show about 1 GB there.
+- **Updating from preview.157 or earlier:** preview.158 revokes an agent's API keys, MCP tokens and webhooks when the agent is deleted, but only for agents deleted after the update. Keys of agents deleted before it stay active: revoke them by hand under Settings. Webhooks created before the update keep accepting their raw secret without a signature; webhooks created after it accept only signed requests and show an HMAC key once.
 
 ## Why Deploy Deft on Railway?
 
